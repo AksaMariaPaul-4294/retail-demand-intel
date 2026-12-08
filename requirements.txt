@@ -1,0 +1,14 @@
+# Tested with Python 3.13 + OpenJDK 21 (Spark 4 needs Java 17 or 21).
+# pyspark is pinned to 4.3.0 to match the cluster's Apache Spark 4.3.0.
+pyspark==4.3.0
+pandas==2.3.3
+numpy==2.5.3
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+streamlit==1.68.0
+plotly==7.2.0
+PyYAML==6.0.3
+openpyxl==3.1.5
+pytest==9.1.1

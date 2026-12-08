@@ -1,0 +1,16 @@
+# data and generated outputs are reproducible -> never committed
+data/
+!data/raw/.gitkeep
+artifacts/
+reports/figures/*.png
+spark-warehouse/
+metastore_db/
+derby.log
+# python / env
+__pycache__/
+*.pyc
+.venv/
+.env
+*.key
+.pytest_cache/
+.ipynb_checkpoints/
