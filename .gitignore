@@ -1,6 +1,6 @@
 # data and generated outputs are reproducible -> never committed
-data/
-!data/raw/.gitkeep
+/data/
+!/data/raw/.gitkeep
 artifacts/
 reports/figures/*.png
 spark-warehouse/
