@@ -1,0 +1,41 @@
+digraph G {
+  rankdir=LR; splines=spline; nodesep=0.35; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#666666", fillcolor="#ffffff", penwidth=1.2];
+  edge [color="#666666", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+  subgraph cluster_src { label="Sources"; style="rounded,dashed"; color="#9c9c9c"; fontname="Helvetica"; fontsize=12;
+    xlsx [label="UCI Online Retail II\n.xlsx (2 sheets, 1.07M rows)\nCC BY 4.0", fillcolor="#efefef"];
+    ref  [label="Reference data\nUK bank holidays\ncategory keyword rules", fillcolor="#efefef"];
+  }
+  subgraph cluster_hdfs { label="HDFS data lake  (/user/<you>/retail)"; style="rounded"; color="#257de0"; fontname="Helvetica"; fontsize=12;
+    raw    [label="RAW\nCSV, write-once", fillcolor="#cce3fd"];
+    bronze [label="BRONZE\nParquet + ingest metadata\npartitioned by year_month", fillcolor="#cce3fd"];
+    quar   [label="QUARANTINE\nrejected rows + reason\nduplicates", fillcolor="#fde2d4"];
+    silver [label="SILVER\nclean sales, returns, SKU dim\npartitioned by store_id", fillcolor="#9dc8f7"];
+    gold   [label="GOLD\ndaily store-SKU grid (6.7M rows)\nfeatures, calendar, profiles", fillcolor="#6aabf1"];
+    land   [label="STREAM landing\nday files via\nhdfs dfs -put -", fillcolor="#cce3fd"];
+  }
+  subgraph cluster_compute { label="Processing (YARN queue default / local[4])"; style="rounded"; color="#f47230"; fontname="Helvetica"; fontsize=12;
+    spark  [label="PySpark + Spark SQL\nvalidation, dedup, windows,\nbroadcast joins, 9 KPI views"];
+    mr     [label="Hadoop Streaming\nMapReduce profiler\n(cross-check)"];
+    pig    [label="Apache Pig\nKPI cross-check"];
+    sss    [label="Spark Structured\nStreaming\n(simulated, foreachBatch)"];
+    mllib  [label="Spark MLlib\nGBT / Random Forest"];
+  }
+  subgraph cluster_ml { label="Analytics & ML (artifacts/)"; style="rounded"; color="#00b894"; fontname="Helvetica"; fontsize=12;
+    bt   [label="Rolling backtest\nbaselines vs LightGBM\nP50/P90, SHAP, error analysis"];
+    op   [label="Operational forecast\n14 days, all active series\n+ cold-start rule"];
+    inv  [label="Inventory engine\nsafety stock, ROP, risk,\nreorder qty/date (SIMULATED stock)"];
+    sim  [label="Policy simulator\n4 policies x 4 shock scenarios"];
+  }
+  ui [label="Streamlit dashboard\nStore / inventory manager\n7 pages, what-if controls", fillcolor="#fff2cc", color="#f2a600"];
+  log [label="Run manifests, DQ checks,\nlogs, benchmarks", fillcolor="#efefef"];
+
+  xlsx -> raw [label="convert_xlsx.py\nhdfs dfs -put"];
+  raw -> spark; spark -> bronze; bronze -> spark; spark -> quar; spark -> silver; silver -> spark; spark -> gold;
+  ref -> spark;
+  raw -> mr; silver -> pig;
+  land -> sss -> gold [style=dashed];
+  gold -> mllib; gold -> bt; bt -> op; op -> inv; bt -> sim; inv -> ui; op -> ui; sim -> ui; gold -> ui [label="serving exports"];
+  spark -> log; mr -> log; pig -> log; log -> ui;
+}
